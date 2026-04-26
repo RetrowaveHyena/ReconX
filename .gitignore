@@ -53,4 +53,5 @@ app.*.map.json
 /android/key.properties
 
 # AppimageBuilder will create this for building, exclude
-/Recon.AppDir
+ReCon.AppDir/
+*.AppImage
