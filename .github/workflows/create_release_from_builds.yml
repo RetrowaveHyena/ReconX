@@ -28,7 +28,6 @@ jobs:
         run: flutter build windows --release
 
       - name: Zip Windows build
-        # Compress the entire Release folder into a single zip for attaching to the GitHub Release.
         run: |
           Compress-Archive -Path (Get-ChildItem -Path 'build/windows/x64/runner/Release' -Recurse | ForEach-Object FullName) -DestinationPath 'recon-windows.zip' -Force
         shell: powershell
@@ -84,7 +83,7 @@ jobs:
       - name: Install flutter dependencies
         run: flutter pub get
 
-      - name: Flutter Build Linux 
+      - name: Flutter Build Linux
         run: flutter build linux --release
 
       - name: Prepare for AppImage build
@@ -118,24 +117,24 @@ jobs:
           version: 3.35.7
           cache: true
 
+      - name: Install flutter dependencies
+        run: flutter pub get
+
       - name: Decode Keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/keystore.jks
-          
+
       - name: Create Signing Properties File
-        working-directory: android
         run: |
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" > key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> key.properties
-          echo "storeFile=keystore.jks" >> key.properties
+          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" > android/key.properties
+          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
+          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
+          echo "storeFile=keystore.jks" >> android/key.properties
 
       - name: Build Android APK
-        working-directory: android
         run: |
-            flutter build apk --release
-            cd ../build/app/outputs/flutter-apk
-            mv app-release.apk recon-android.apk
+          flutter build apk --release
+          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/recon-android.apk
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
@@ -154,7 +153,6 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          # downloads all artifacts into the current workspace (they retain the uploaded file names)
           path: release_artifacts
 
       - name: Get Flutter Project Version
@@ -171,7 +169,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: v${{ steps.get_version.outputs.version }}
-          # for release_name you can use the commit message, branch, or a template
           release_name: ReCon ${{ steps.get_version.outputs.version }}
           draft: false
           prerelease: false
@@ -182,11 +179,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps 
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: release_artifacts/recon-windows/recon-windows.zip
           asset_name: ReCon-Windows-${{ steps.get_version.outputs.version }}.zip
           asset_content_type: application/zip
-      
+
       - name: Upload Android APK to Release
         id: upload-release-asset-android
         uses: actions/upload-release-asset@v1.0.2
@@ -205,6 +202,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: release_artifacts/recon-linux/recon-linux.AppImage
+          asset_path: release_artifacts/recon-linux.AppImage/recon-linux.AppImage
           asset_name: ReCon-Linux-${{ steps.get_version.outputs.version }}.AppImage
           asset_content_type: application/x-executable
