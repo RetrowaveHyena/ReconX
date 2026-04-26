@@ -240,6 +240,37 @@ class HexGridBackground extends StatelessWidget {
   }
 }
 
+/// Strokes a [ChamferClipper] outline. Pair with `ClipPath(clipper: ...)`
+/// so the visible stroke is half-width (Skia draws half inside, half
+/// outside the path; the clip removes the outside half). Pass twice the
+/// intended stroke width to compensate.
+class ChamferStrokePainter extends CustomPainter {
+  const ChamferStrokePainter({
+    required this.clipper,
+    required this.color,
+    this.strokeWidth = 2,
+  });
+
+  final ChamferClipper clipper;
+  final Color color;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    canvas.drawPath(clipper.getClip(size), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant ChamferStrokePainter old) =>
+      color != old.color ||
+      strokeWidth != old.strokeWidth ||
+      clipper != old.clipper;
+}
+
 /// Cyan / magenta neon halo helper. Returns the [BoxShadow] list used in
 /// holo.jsx for chip glow (line 111), unread badges (line 195), and typing
 /// dots (line 277). [intensity] linearly scales alpha (0.33..0.55) and

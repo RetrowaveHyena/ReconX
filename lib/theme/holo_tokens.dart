@@ -63,6 +63,7 @@ class HoloGlyphs {
   static const String diamondOutline = '◇';
   static const String diamondFilled = '◆';
   static const String triangleRight = '▸';
+  static const String bullet = '·';
   // Spec named this `kCaretBlock`; preserved verbatim despite the inconsistent
   // `k` prefix relative to the other glyph constants in this class.
   static const String kCaretBlock = '▍';
