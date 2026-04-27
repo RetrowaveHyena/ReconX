@@ -6,6 +6,7 @@ import 'package:recon/client_holder.dart';
 import 'package:recon/clients/messaging_client.dart';
 import 'package:recon/models/users/online_status.dart';
 import 'package:recon/widgets/friends/user_search.dart';
+import 'package:recon/widgets/holo/holo_app_bar.dart';
 import 'package:recon/widgets/my_profile_dialog.dart';
 import 'package:recon/widgets/settings_page.dart';
 
@@ -20,8 +21,7 @@ class _FriendsListAppBarState extends State<FriendsListAppBar> with AutomaticKee
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return AppBar(
-      title: const Text("ReCon"),
+    return HoloAppBar(
       actions: [
         Consumer<MessagingClient>(
           builder: (context, client, _) {

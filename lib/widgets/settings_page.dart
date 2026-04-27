@@ -3,6 +3,7 @@ import 'package:flutter_phoenix/flutter_phoenix.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:recon/client_holder.dart';
+import 'package:recon/widgets/settings_app_bar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -12,9 +13,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final sClient = ClientHolder.of(context).settingsClient;
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Settings"),
-      ),
+      appBar: const SettingsAppBar(),
       body: ListView(
         children: [
           const ListSectionHeader(leadingText: "Notifications"),

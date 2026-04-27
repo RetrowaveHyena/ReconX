@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:recon/auxiliary.dart';
 import 'package:recon/clients/inventory_client.dart';
+import 'package:recon/widgets/holo/holo_app_bar.dart';
 import 'package:share_plus/share_plus.dart';
 
 class InventoryBrowserAppBar extends StatefulWidget {
@@ -43,9 +44,8 @@ class _InventoryBrowserAppBarState extends State<InventoryBrowserAppBar> {
             child: child,
           ),
           child: !iClient.isAnyRecordSelected
-              ? AppBar(
+              ? HoloAppBar(
                   key: const ValueKey("default-appbar"),
-                  title: const Text("Inventory"),
                   actions: [
                     PopupMenuButton(
                       icon: const Icon(Icons.swap_vert),

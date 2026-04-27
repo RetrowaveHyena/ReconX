@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:recon/theme/holo_paint.dart';
 import 'package:recon/widgets/friends/friends_list.dart';
 import 'package:recon/widgets/friends/friends_list_app_bar.dart';
+import 'package:recon/widgets/holo/holo_bottom_nav.dart';
 import 'package:recon/widgets/inventory/inventory_browser.dart';
 import 'package:recon/widgets/inventory/inventory_browser_app_bar.dart';
 import 'package:recon/widgets/sessions/session_list.dart';
 import 'package:recon/widgets/sessions/session_list_app_bar.dart';
-import 'package:recon/widgets/settings_app_bar.dart';
-import 'package:recon/widgets/settings_page.dart';
 import 'package:recon/widgets/worlds/world_list.dart';
 import 'package:recon/widgets/worlds/world_list_app_bar.dart';
 
@@ -18,11 +18,20 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  // Three- or four-letter codes per holo.jsx:554. CHAT keeps four chars
+  // because the existing label was "Chat" and dropping a letter to fit
+  // the source's three-char convention would obscure it.
+  static const _tabs = <String>['CHAT', 'SES', 'WLD', 'INV'];
+
   late final List<Widget> _appBars = [
     const FriendsListAppBar(),
     const SessionListAppBar(),
     WorldListAppBar(
-      onQueryChanged: ({required needle, required sortDirection, required sortParameter}) {
+      onQueryChanged: ({
+        required needle,
+        required sortDirection,
+        required sortParameter,
+      }) {
         _worldListKey.currentState?.changeQuery(
           needle: needle,
           sortDirection: sortDirection,
@@ -31,17 +40,29 @@ class _HomeState extends State<Home> {
       },
     ),
     const InventoryBrowserAppBar(),
-    const SettingsAppBar(),
   ];
   final PageController _pageController = PageController();
   final _worldListKey = GlobalKey<WorldListState>();
 
   int _selectedPage = 0;
 
+  void _onTabSelected(int index) {
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
+    setState(() {
+      _selectedPage = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
+      extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: AnimatedSwitcher(
@@ -49,46 +70,22 @@ class _HomeState extends State<Home> {
           child: _appBars[_selectedPage],
         ),
       ),
-      body: PageView(
-        controller: _pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          const FriendsList(),
-          const SessionList(),
-          WorldList(key: _worldListKey),
-          const InventoryBrowser(),
-        ],
+      body: HoloBackground(
+        child: PageView(
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            const FriendsList(),
+            const SessionList(),
+            WorldList(key: _worldListKey),
+            const InventoryBrowser(),
+          ],
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: HoloBottomNav(
+        tabs: _tabs,
         selectedIndex: _selectedPage,
-        onDestinationSelected: (index) {
-          _pageController.animateToPage(
-            index,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-          );
-          setState(() {
-            _selectedPage = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.message),
-            label: "Chat",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups),
-            label: "Sessions",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.public),
-            label: "Worlds",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.inventory),
-            label: "Inventory",
-          ),
-        ],
+        onSelect: _onTabSelected,
       ),
     );
   }

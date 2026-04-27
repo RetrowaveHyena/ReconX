@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:recon/models/records/search_sort.dart';
+import 'package:recon/widgets/holo/holo_app_bar.dart';
 
 class WorldListAppBar extends StatefulWidget {
   const WorldListAppBar({required this.onQueryChanged, super.key});
@@ -22,8 +23,7 @@ class _WorldListAppBarState extends State<WorldListAppBar> {
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      title: const Text("Worlds"),
+    return HoloAppBar(
       actions: [
         if (_needle.isEmpty)
           IconButton(

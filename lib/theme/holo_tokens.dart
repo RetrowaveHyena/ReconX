@@ -64,6 +64,10 @@ class HoloGlyphs {
   static const String diamondFilled = '◆';
   static const String triangleRight = '▸';
   static const String bullet = '·';
+  // Filled and outline circles for presence dots (holo.jsx:143, plus the
+  // CONTACTS hud cluster in the desktop top bar).
+  static const String circle = '●';
+  static const String circleOutline = '○';
   // Spec named this `kCaretBlock`; preserved verbatim despite the inconsistent
   // `k` prefix relative to the other glyph constants in this class.
   static const String kCaretBlock = '▍';
