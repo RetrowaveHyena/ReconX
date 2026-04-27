@@ -15,7 +15,9 @@ import 'package:recon/theme/holo_tokens.dart';
 ///
 /// When [imageProvider] is set, the picture replaces the gradient and
 /// [label] is unused. Otherwise the first character of [label] is
-/// rendered in the mono family at 40% of the avatar size.
+/// rendered in the mono family at 40% of the avatar size; an empty
+/// [label] suppresses the glyph entirely so the gradient hex reads as
+/// an abstract empty-state mark (used by [DefaultErrorWidget]).
 ///
 /// Setting [vr] true draws the cyan to magenta hex ring behind the
 /// avatar, matching `HlAv`'s `vr` branch.
@@ -58,17 +60,19 @@ class HoloAvatar extends StatelessWidget {
                     ],
                   ),
                 ),
-                child: Center(
-                  child: Text(
-                    label.isEmpty ? '?' : label.characters.first.toUpperCase(),
-                    style: TextStyle(
-                      fontFamily: HoloType.monoFamily,
-                      fontSize: size * 0.4,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                child: label.isEmpty
+                    ? const SizedBox.shrink()
+                    : Center(
+                        child: Text(
+                          label.characters.first.toUpperCase(),
+                          style: TextStyle(
+                            fontFamily: HoloType.monoFamily,
+                            fontSize: size * 0.4,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
               ),
       ),
     );

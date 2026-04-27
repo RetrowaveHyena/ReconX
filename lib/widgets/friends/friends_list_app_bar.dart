@@ -113,6 +113,7 @@ class _FriendsListAppBarState extends State<FriendsListAppBar> with AutomaticKee
                 onTap: () async {
                   await showDialog(
                     context: context,
+                    barrierColor: Colors.black.withValues(alpha: 0.7),
                     builder: (context) {
                       return const MyProfileDialog();
                     },

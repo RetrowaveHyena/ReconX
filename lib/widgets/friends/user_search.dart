@@ -77,7 +77,6 @@ class _UserSearchState extends State<UserSearch> {
                     if (err is SearchError) {
                       return DefaultErrorWidget(
                         title: err.message,
-                        iconOverride: err.icon,
                       );
                     } else {
                       FlutterError.reportError(FlutterErrorDetails(exception: snapshot.error!, stack: snapshot.stackTrace));

@@ -112,6 +112,7 @@ class _ReConState extends State<ReCon> {
       if (remoteSem > currentSem && navigator.overlay?.context != null && mounted) {
         await showDialog(
           context: navigator.overlay!.context,
+          barrierColor: Colors.black.withValues(alpha: 0.7),
           builder: (context) {
             return UpdateNotifier(
               remoteVersion: remoteSem,
