@@ -63,12 +63,15 @@ class HoloField extends StatelessWidget {
   const HoloField({
     super.key,
     this.controller,
+    this.focusNode,
     this.hintText,
     this.obscureText = false,
     this.onChanged,
     this.onSubmitted,
+    this.onEditingComplete,
     this.keyboardType,
     this.textInputAction,
+    this.autofillHints,
     this.autofocus = false,
     this.enabled = true,
     this.chamfer = const HoloChamfer.opposite(),
@@ -77,12 +80,15 @@ class HoloField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? hintText;
   final bool obscureText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onEditingComplete;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
   final bool autofocus;
   final bool enabled;
   final HoloChamfer chamfer;
@@ -95,11 +101,14 @@ class HoloField extends StatelessWidget {
       padding: padding,
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
         obscureText: obscureText,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
+        onEditingComplete: onEditingComplete,
         keyboardType: keyboardType,
         textInputAction: textInputAction,
+        autofillHints: autofillHints,
         autofocus: autofocus,
         enabled: enabled,
         cursorColor: HoloColors.cyan,

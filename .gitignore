@@ -18,8 +18,8 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# Browser-driver scratch dir (accessibility snapshots, console logs,
-# screenshots written during local UI validation runs)
+# Local UI scratch dir (snapshots and screenshots written during
+# manual visual validation runs)
 .playwright-mcp/
 
 # The .vscode folder contains launch configuration and tasks you configure in
