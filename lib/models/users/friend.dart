@@ -37,6 +37,12 @@ class Friend implements Comparable {
 
   bool get isOnline => !isOffline;
 
+  /// Contact added me but I have not confirmed yet. Drives the magenta
+  /// requests banner in the contacts pane (holo.jsx:163).
+  bool get isPendingIncomingRequest =>
+      !isAccepted &&
+      (contactStatus == ContactStatus.requested || contactStatus == ContactStatus.accepted);
+
   factory Friend.fromMap(Map map) {
     final userStatus = map["userStatus"] == null ? UserStatus.empty() : UserStatus.fromMap(map["userStatus"]);
     return Friend(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:recon/theme/holo_paint.dart';
 import 'package:recon/widgets/friends/friends_list.dart';
 import 'package:recon/widgets/friends/friends_list_app_bar.dart';
+import 'package:recon/widgets/holo/holo_app_bar.dart';
 import 'package:recon/widgets/holo/holo_bottom_nav.dart';
 import 'package:recon/widgets/inventory/inventory_browser.dart';
 import 'package:recon/widgets/inventory/inventory_browser_app_bar.dart';
@@ -64,21 +65,33 @@ class _HomeState extends State<Home> {
       extendBody: true,
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
+        preferredSize: const Size.fromHeight(HoloAppBar.barHeight),
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           child: _appBars[_selectedPage],
         ),
       ),
       body: HoloBackground(
-        child: PageView(
-          controller: _pageController,
-          physics: const NeverScrollableScrollPhysics(),
+        child: Stack(
           children: [
-            const FriendsList(),
-            const SessionList(),
-            WorldList(key: _worldListKey),
-            const InventoryBrowser(),
+            PageView(
+              controller: _pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                const FriendsList(),
+                const SessionList(),
+                WorldList(key: _worldListKey),
+                const InventoryBrowser(),
+              ],
+            ),
+            // Bottom-left version chip. `extendBody: true` plus the
+            // bottom nav height plus a small visual buffer keeps the
+            // chip from sliding under the nav bar.
+            const Positioned(
+              left: 18,
+              bottom: kBottomNavigationBarHeight + 10,
+              child: HoloVersionLabel(),
+            ),
           ],
         ),
       ),

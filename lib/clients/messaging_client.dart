@@ -28,6 +28,7 @@ class MessagingClient extends ChangeNotifier {
 
   final ApiClient _apiClient;
   final List<Friend> _sortedFriendsCache = []; // Keep a sorted copy so as to not have to sort during build()
+  final List<Friend> _pendingRequestsCache = []; // Incoming friend requests, never filtered into _sortedFriendsCache.
   final Map<String, MessageCache> _messageCache = {};
   final Map<String, List<Message>> _unreads = {};
   final Logger _logger = Logger("Messaging");
@@ -74,6 +75,11 @@ class MessagingClient extends ChangeNotifier {
   String? get initStatus => _initStatus;
 
   List<Friend> get cachedFriends => _sortedFriendsCache;
+
+  /// Snapshot of contacts who added the local user but whose request has
+  /// not been confirmed yet. Sorted by latest message time descending so
+  /// the freshest invite is on top of the requests banner.
+  List<Friend> get cachedFriendRequests => _pendingRequestsCache;
 
   List<Message> getUnreadsForFriend(Friend friend) => _unreads[friend.contactUserId] ?? [];
 
@@ -288,6 +294,14 @@ class MessagingClient extends ChangeNotifier {
   }
 
   void _sortFriendsCache() {
+    // Snapshot pending requests in time-desc order so the banner reads
+    // freshest-first. The friends list filter below leaves them visible
+    // too, since the wire encodes a request as contactStatus.accepted
+    // until confirmed and silencing them would hide existing contacts.
+    _pendingRequestsCache
+      ..clear()
+      ..addAll(_sortedFriendsCache.where((e) => e.isPendingIncomingRequest))
+      ..sort((a, b) => -a.latestMessageTime.compareTo(b.latestMessageTime));
     _sortedFriendsCache
       ..removeWhere((element) => element.contactStatus != ContactStatus.accepted)
       ..sort((a, b) {

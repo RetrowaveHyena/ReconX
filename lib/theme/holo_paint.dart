@@ -19,8 +19,14 @@ import 'package:recon/theme/holo_tokens.dart';
 
 /// Point-up hexagon clipper used for avatars.
 ///
-/// Mirrors the CSS `clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%,
-/// 0% 75%, 0% 25%)'` from holo.jsx:73.
+/// The CSS clip-path the holo.jsx prototype uses
+/// (`polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)`) is
+/// a hex inscribed in a 1:1 box but is geometrically irregular: top and
+/// bottom points sit at 0.5 from centre while the side vertices sit at
+/// roughly 0.559. Rendered in Flutter the difference reads as visibly
+/// horizontally squished. We deviate from the CSS source here and inset
+/// the side vertices by `(1 - sqrt(3)/2) / 2` of the box width so the
+/// hex is regular within a square box.
 ///
 /// [inset] shrinks the hex inside its bounding box by the given number of
 /// logical pixels on every side. The default of 0 fills the box; a positive
@@ -31,6 +37,10 @@ class HexClipper extends CustomClipper<Path> {
 
   final double inset;
 
+  // (1 - sqrt(3)/2) / 2. The side vertices sit this fraction in from
+  // the bounding rect's left/right edges to make the hex regular.
+  static const double _sideOffsetFrac = 0.06698729810778065;
+
   @override
   Path getClip(Size size) {
     final r = Rect.fromLTWH(
@@ -40,13 +50,15 @@ class HexClipper extends CustomClipper<Path> {
       size.height - inset * 2,
     );
     final cx = r.center.dx;
+    final xLeft = r.left + r.width * _sideOffsetFrac;
+    final xRight = r.right - r.width * _sideOffsetFrac;
     return Path()
       ..moveTo(cx, r.top)
-      ..lineTo(r.right, r.top + r.height * 0.25)
-      ..lineTo(r.right, r.top + r.height * 0.75)
+      ..lineTo(xRight, r.top + r.height * 0.25)
+      ..lineTo(xRight, r.top + r.height * 0.75)
       ..lineTo(cx, r.bottom)
-      ..lineTo(r.left, r.top + r.height * 0.75)
-      ..lineTo(r.left, r.top + r.height * 0.25)
+      ..lineTo(xLeft, r.top + r.height * 0.75)
+      ..lineTo(xLeft, r.top + r.height * 0.25)
       ..close();
   }
 
